@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Risk & Pricing Intelligence Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --card-border: rgba(0, 0, 0, 0.06);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-secondary: #0ea5e9; /* Sky */
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+            --risk-low: #10b981; /* Emerald */
+            --risk-med: #f59e0b; /* Amber */
+            --risk-high: #ef4444; /* Rose */
+            --input-bg: #ffffff;
+            --input-border: rgba(0, 0, 0, 0.12);
+            --input-focus: #6366f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header Styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent-gradient);
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Tab Navigation Bar */
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .tab-btn {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            color: white;
+            background: var(--accent-gradient);
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Action Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Main Workspace Layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card panels styling */
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.75rem;
+        }
+
+        .panel-title span {
+            color: var(--accent-secondary);
+        }
+
+        /* Form styling */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-section h3 {
+            font-size: 0.95rem;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25);
+        }
+
+        /* Result Panel Styling */
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .result-card {
+            background: radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.06) 0%, rgba(255, 255, 255, 0.8) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 24px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Radial Default Risk Gauge */
+        .gauge-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 1.5rem 0;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(0, 0, 0, 0.05);
+            stroke-width: 12;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: url(#cyan-gradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 502; /* 2 * PI * r (r=80) */
+            stroke-dashoffset: 502;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.1, 0.8, 0.25, 1);
+        }
+
+        .gauge-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gauge-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+        }
+
+        .gauge-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Interest Rate Box */
+        .rate-box {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+        }
+
+        .rate-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .rate-stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .rate-stat-val.actual {
+            color: var(--text-secondary);
+        }
+
+        .rate-stat-lbl {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Risk Badge */
+        .risk-badge {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+        }
+
+        .risk-badge.low {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1.5px solid var(--risk-low);
+            color: var(--risk-low);
+        }
+
+        .risk-badge.medium {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1.5px solid var(--risk-med);
+            color: var(--risk-med);
+        }
+
+        .risk-badge.high {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1.5px solid var(--risk-high);
+            color: var(--risk-high);
+        }
+
+        /* Loader Overlay inside predictions */
+        .loader-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 250, 252, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+
+        .loader-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px stroke rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--accent-secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .placeholder-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            padding: 3rem 1.5rem;
+        }
+
+        /* Information note card */
+        .info-card {
+            background: rgba(0, 0, 0, 0.015);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-card strong {
+            color: var(--text-primary);
+        }
+
+        /* Insights Panel Layout */
+        .insights-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .insight-chart-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            text-align: center;
+        }
+
+        .insight-chart-card h3 {
+            color: var(--accent-secondary);
+            font-size: 1.25rem;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+            width: 100%;
+        }
+
+        .insight-chart-img {
+            max-width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .insight-chart-img:hover {
+            transform: scale(1.015);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <h1>Loan Risk & Pricing Intelligence</h1>
+                <p>AI-driven credit underwriting risk analysis & pricing models</p>
+            </div>
+            <div>
+                <button id="load-sample-btn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    Load Random Sample
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Controls -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-calculator">🔮 Loan Risk Calculator</button>
+            <button class="tab-btn" id="tab-insights">📊 Model Performance & Insights</button>
+        </div>
+
+        <!-- Tab 1: Calculator workspace -->
+        <div id="calculator-content" class="tab-content active">
+            <div class="workspace">
+                <!-- Left Panel: Input Fields -->
+                <div class="panel">
+                    <h2 class="panel-title"><span>📝</span> Applicant Profiler</h2>
+                    
+                    <form id="predict-form">
+                        <!-- Applicant Details -->
+                        <div class="form-section">
+                            <h3>Applicant & Income Details</h3>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="annual_income">Annual Income ($)</label>
+                                    <input type="number" id="annual_income" name="annual_income" required min="1000" max="1000000" value="65000">
+                                </div>
+                                <div class="input-group">
+                                    <label for="emp_length">Length of Employment (Years)</label>
+                                    <input type="number" id="emp_length" name="emp_length" required min="0" max="50" value="5">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="homeownership">Homeownership</label>
+                                    <select id="homeownership" name="homeownership" required>
+                                        <option value="MORTGAGE">MORTGAGE</option>
+                                        <option value="RENT">RENT</option>
+                                        <option value="OWN">OWN</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="state">State</label>
+                                    <input type="text" id="state" name="state" required maxlength="2" placeholder="e.g. CA" value="CA">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="application_type">Application Type</label>
+                                    <select id="application_type" name="application_type" required>
+                                        <option value="individual">Individual</option>
+                                        <option value="joint">Joint</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="verified_income">Income Verification</label>
+                                    <select id="verified_income" name="verified_income" required>
+                                        <option value="Verified">Verified</option>
+                                        <option value="Source Verified">Source Verified</option>
+                                        <option value="Not Verified">Not Verified</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Joint Application Sub-Form -->
+                            <div id="joint-fields" class="grid-2" style="display: none;">
+                                <div class="input-group">
+                                    <label for="annual_income_joint">Joint Annual Income ($)</label>
+                                    <input type="number" id="annual_income_joint" name="annual_income_joint" min="0" max="2000000" placeholder="e.g. 110000">
+                                </div>
+                                <div class="input-group">
+                                    <label for="debt_to_income_joint">Joint Debt-To-Income Ratio (%)</label>
+                                    <input type="number" id="debt_to_income_joint" name="debt_to_income_joint" min="0" max="100" step="0.01" placeholder="e.g. 15.5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Parameters -->
+                        <div class="form-section">
+                            <h3>Requested Loan Settings</h3>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="loan_amount">Loan Amount ($)</label>
+                                    <input type="number" id="loan_amount" name="loan_amount" required min="1000" max="40000" value="15000">
+                                </div>
+                                <div class="input-group">
+                                    <label for="term">Loan Term</label>
+                                    <select id="term" name="term" required>
+                                        <option value="36">36 Months (3 Years)</option>
+                                        <option value="60">60 Months (5 Years)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label for="loan_purpose">Loan Purpose</label>
+                                <select id="loan_purpose" name="loan_purpose" required>
+                                    <option value="debt_consolidation">Debt Consolidation</option>
+                                    <option value="credit_card">Credit Card Payoff</option>
+                                    <option value="home_improvement">Home Improvement</option>
+                                    <option value="major_purchase">Major Purchase</option>
+                                    <option value="small_business">Small Business</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Credit Profile & History -->
+                        <div class="form-section">
+                            <h3>Credit Profile & History</h3>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="debt_to_income">Debt-To-Income (DTI) Ratio (%)</label>
+                                    <input type="number" id="debt_to_income" name="debt_to_income" required min="0" max="100" step="0.01" value="18.5">
+                                </div>
+                                <div class="input-group">
+                                    <label for="inquiries_last_12m">Inquiries in Last 12 Months</label>
+                                    <input type="number" id="inquiries_last_12m" name="inquiries_last_12m" required min="0" max="50" value="1">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="open_credit_lines">Open Credit Lines</label>
+                                    <input type="number" id="open_credit_lines" name="open_credit_lines" required min="0" max="100" value="8">
+                                </div>
+                                <div class="input-group">
+                                    <label for="total_credit_lines">Total Credit Lines</label>
+                                    <input type="number" id="total_credit_lines" name="total_credit_lines" required min="0" max="150" value="22">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="total_credit_limit">Total Credit Limit ($)</label>
+                                    <input type="number" id="total_credit_limit" name="total_credit_limit" required min="0" max="2000000" value="125000">
+                                </div>
+                                <div class="input-group">
+                                    <label for="total_credit_utilized">Total Credit Utilized ($)</label>
+                                    <input type="number" id="total_credit_utilized" name="total_credit_utilized" required min="0" max="2000000" value="45000">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="delinq_2y">Delinquencies in Last 2 Years</label>
+                                    <input type="number" id="delinq_2y" name="delinq_2y" required min="0" max="30" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="public_record_bankrupt">Public Record Bankruptcies</label>
+                                    <input type="number" id="public_record_bankrupt" name="public_record_bankrupt" required min="0" max="10" value="0">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="months_since_last_delinq">Months Since Last Delinquency (Leave blank if never)</label>
+                                    <input type="number" id="months_since_last_delinq" name="months_since_last_delinq" min="0" max="500" placeholder="e.g. 24">
+                                </div>
+                                <div class="input-group">
+                                    <label for="months_since_last_credit_inquiry">Months Since Last Credit Inquiry (Leave blank if never)</label>
+                                    <input type="number" id="months_since_last_credit_inquiry" name="months_since_last_credit_inquiry" min="0" max="500" placeholder="e.g. 6">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="justify-content: center; width: 100%; padding: 1rem;">
+                            ⚡ Calculate Risk & Price Loan
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Panel: Results & Intelligence Output -->
+                <div class="result-panel">
+                    <div class="panel result-card">
+                        <h2 class="panel-title" style="border: none; margin-bottom: 0.5rem; justify-content: center;">
+                            <span>🔮</span> Analytics Output
+                        </h2>
+                        
+                        <div id="results-loader" class="loader-overlay">
+                            <div class="spinner"></div>
+                            <p style="color: var(--text-primary); font-weight: 500;">Running model inference...</p>
+                        </div>
+
+                        <!-- Placeholder -->
+                        <div id="placeholder-container">
+                            <p class="placeholder-text">
+                                Enter applicant details on the left and submit, or click **"Load Random Sample"** to benchmark predictions against historical records.
+                            </p>
+                        </div>
+
+                        <!-- Result content (Hidden by default) -->
+                        <div id="result-container" style="display: none; width: 100%;">
+                            <!-- Default Risk Probability Circular Gauge -->
+                            <div style="display: flex; flex-direction: column; align-items: center;">
+                                <div class="gauge-container">
+                                    <svg class="gauge-svg" viewBox="0 0 200 200">
+                                        <defs>
+                                            <linearGradient id="cyan-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#8b5cf6" />
+                                                <stop offset="100%" stop-color="#06b6d4" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="gauge-bg" cx="100" cy="100" r="80"></circle>
+                                        <circle id="risk-gauge-fill" class="gauge-fill" cx="100" cy="100" r="80"></circle>
+                                    </svg>
+                                    <div class="gauge-text">
+                                        <span id="risk-value" class="gauge-value">0.0%</span>
+                                        <span class="gauge-label">Default Risk</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Risk Rating Badge -->
+                            <div>
+                                <span id="risk-badge" class="risk-badge low">Low Risk</span>
+                            </div>
+
+                            <!-- Interest Rate Predictions -->
+                            <div class="rate-box">
+                                <div class="rate-stat">
+                                    <span id="predicted-rate" class="rate-stat-val">0.00%</span>
+                                    <span class="rate-stat-lbl">Predicted Rate</span>
+                                </div>
+                                <div class="rate-stat" id="actual-rate-container" style="display: none;">
+                                    <span id="actual-rate" class="rate-stat-val actual">0.00%</span>
+                                    <span class="rate-stat-lbl">Actual Rate (LendingClub)</span>
+                                </div>
+                            </div>
+
+                            <!-- Actual Loan Status Box -->
+                            <div id="actual-status-container" class="info-card" style="margin-top: 1.5rem; text-align: left; display: none;">
+                                💡 This profile belongs to a borrower whose actual loan status in the database is <strong id="actual-status">Current</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical context panel -->
+                    <div class="panel info-card" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <h4>📋 Technical Model Note</h4>
+                        <p>
+                            The predictions are generated in real-time by a **HistGradientBoosting** pipeline trained on historical borrower underwriting datasets.
+                        </p>
+                        <p>
+                            To ensure zero **data leakage**, all post-issuance banking grades, interest rate indicators, installments, and payment balances were excluded from training. The models classify default risk and calculate interest rate solely from pre-issuance credit profiles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Insights workspace -->
+        <div id="insights-content" class="tab-content">
+            <div class="panel insights-grid">
+                <h2 class="panel-title"><span>📊</span> Model Diagnostics & Performance Insights</h2>
+                
+                <!-- Permutation Importance Card -->
+                <div class="insight-chart-card">
+                    <h3>Top 15 Feature Importances (Classification)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 800px;">
+                        This chart displays Permutation Importance. Features are ranked by how much model accuracy drops when their values are randomly shuffled. Higher values indicate higher prediction influence.
+                    </p>
+                    <img class="insight-chart-img" src="/static/plots/feature_importance.png" alt="Feature Importance Chart">
+                </div>
+
+                <!-- Classification evaluation Curves Card -->
+                <div class="insight-chart-card">
+                    <h3>Classification Curves (Default Risk Classifier)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 800px;">
+                        The ROC Curve (left) plots True Positive vs False Positive rates across decision thresholds. The Precision-Recall Curve (right) evaluates performance on imbalanced default events.
+                    </p>
+                    <img class="insight-chart-img" src="/static/plots/classification_evaluation.png" alt="Classification Evaluation curves">
+                </div>
+
+                <!-- Regression diagnostics Card -->
+                <div class="insight-chart-card">
+                    <h3>Regression Diagnostics (Interest Rate Regressor)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 800px;">
+                        Actual vs. Predicted interest rates (left) and residual plot (right). Residuals indicate errors: a random distribution around the center line is ideal.
+                    </p>
+                    <img class="insight-chart-img" src="/static/plots/regression_diagnostics.png" alt="Regression Diagnostic Charts">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        // Tab controls
+        const tabCalc = document.getElementById('tab-calculator');
+        const tabInsights = document.getElementById('tab-insights');
+        const calcContent = document.getElementById('calculator-content');
+        const insightsContent = document.getElementById('insights-content');
+
+        tabCalc.addEventListener('click', () => {
+            tabCalc.classList.add('active');
+            tabInsights.classList.remove('active');
+            calcContent.classList.add('active');
+            insightsContent.classList.remove('active');
+        });
+
+        tabInsights.addEventListener('click', () => {
+            tabInsights.classList.add('active');
+            tabCalc.classList.remove('active');
+            insightsContent.classList.add('active');
+            calcContent.classList.remove('active');
+        });
+
+        const appTypeSelect = document.getElementById('application_type');
+        const jointFields = document.getElementById('joint-fields');
+        const form = document.getElementById('predict-form');
+        const loadSampleBtn = document.getElementById('load-sample-btn');
+        const resultsLoader = document.getElementById('results-loader');
+        
+        const placeholderContainer = document.getElementById('placeholder-container');
+        const resultContainer = document.getElementById('result-container');
+        
+        const riskGaugeFill = document.getElementById('risk-gauge-fill');
+        const riskValue = document.getElementById('risk-value');
+        const riskBadge = document.getElementById('risk-badge');
+        const predictedRate = document.getElementById('predicted-rate');
+        
+        const actualRateContainer = document.getElementById('actual-rate-container');
+        const actualRate = document.getElementById('actual-rate');
+        const actualStatusContainer = document.getElementById('actual-status-container');
+        const actualStatus = document.getElementById('actual-status');
+
+        // Toggle joint application fields
+        appTypeSelect.addEventListener('change', () => {
+            if (appTypeSelect.value === 'joint') {
+                jointFields.style.display = 'grid';
+            } else {
+                jointFields.style.display = 'none';
+            }
+        });
+
+        // Load Random Sample Applicant
+        loadSampleBtn.addEventListener('click', async () => {
+            // Activate calculator tab if insights tab was selected
+            tabCalc.click();
+            resultsLoader.classList.add('active');
+            
+            try {
+                const response = await fetch('/api/sample');
+                if (!response.ok) throw new Error("Failed to load sample applicant");
+                const data = await response.json();
+                
+                const profile = data.applicant_profile;
+                
+                // Populate Form Fields
+                document.getElementById('annual_income').value = profile.annual_income || '';
+                document.getElementById('emp_length').value = profile.emp_length !== null ? profile.emp_length : '';
+                document.getElementById('homeownership').value = profile.homeownership || 'RENT';
+                document.getElementById('state').value = profile.state || '';
+                document.getElementById('application_type').value = profile.application_type || 'individual';
+                document.getElementById('verified_income').value = profile.verified_income || 'Not Verified';
+                document.getElementById('loan_amount').value = profile.loan_amount || '';
+                document.getElementById('term').value = profile.term || '36';
+                document.getElementById('loan_purpose').value = profile.loan_purpose || 'debt_consolidation';
+                document.getElementById('debt_to_income').value = profile.debt_to_income || '';
+                document.getElementById('inquiries_last_12m').value = profile.inquiries_last_12m !== null ? profile.inquiries_last_12m : 0;
+                document.getElementById('open_credit_lines').value = profile.open_credit_lines !== null ? profile.open_credit_lines : 0;
+                document.getElementById('total_credit_lines').value = profile.total_credit_lines !== null ? profile.total_credit_lines : 0;
+                document.getElementById('total_credit_limit').value = profile.total_credit_limit || '';
+                document.getElementById('total_credit_utilized').value = profile.total_credit_utilized || '';
+                document.getElementById('delinq_2y').value = profile.delinq_2y !== null ? profile.delinq_2y : 0;
+                document.getElementById('public_record_bankrupt').value = profile.public_record_bankrupt !== null ? profile.public_record_bankrupt : 0;
+                
+                // Special handles for null inputs/custom missing values representation
+                document.getElementById('months_since_last_delinq').value = 
+                    profile.months_since_last_delinq !== null && profile.months_since_last_delinq !== 999.0 ? profile.months_since_last_delinq : '';
+                document.getElementById('months_since_last_credit_inquiry').value = 
+                    profile.months_since_last_credit_inquiry !== null && profile.months_since_last_credit_inquiry !== 999.0 ? profile.months_since_last_credit_inquiry : '';
+
+                // Handle joint
+                if (profile.application_type === 'joint') {
+                    jointFields.style.display = 'grid';
+                    document.getElementById('annual_income_joint').value = profile.annual_income_joint || '';
+                    document.getElementById('debt_to_income_joint').value = profile.debt_to_income_joint || '';
+                } else {
+                    jointFields.style.display = 'none';
+                    document.getElementById('annual_income_joint').value = '';
+                    document.getElementById('debt_to_income_joint').value = '';
+                }
+                
+                // Show comparisons targets
+                actualRate.textContent = `${data.actual_interest_rate.toFixed(2)}%`;
+                actualStatus.textContent = data.actual_loan_status;
+                actualRateContainer.style.display = 'flex';
+                actualStatusContainer.style.display = 'block';
+
+                // Automatically trigger form submit
+                submitForm();
+
+            } catch (err) {
+                alert("Error loading sample: " + err.message);
+                resultsLoader.classList.remove('active');
+            }
+        });
+
+        // Submit form handler
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Clear actual values comparison since user modified inputs manually
+            actualRateContainer.style.display = 'none';
+            actualStatusContainer.style.display = 'none';
+            submitForm();
+        });
+
+        async function submitForm() {
+            resultsLoader.classList.add('active');
+            
+            // Collect Form Values
+            const payload = {
+                annual_income: parseFloat(document.getElementById('annual_income').value),
+                emp_length: parseFloat(document.getElementById('emp_length').value),
+                homeownership: document.getElementById('homeownership').value,
+                state: document.getElementById('state').value.toUpperCase(),
+                application_type: document.getElementById('application_type').value,
+                verified_income: document.getElementById('verified_income').value,
+                loan_amount: parseFloat(document.getElementById('loan_amount').value),
+                term: parseInt(document.getElementById('term').value),
+                loan_purpose: document.getElementById('loan_purpose').value,
+                debt_to_income: parseFloat(document.getElementById('debt_to_income').value),
+                inquiries_last_12m: parseInt(document.getElementById('inquiries_last_12m').value),
+                open_credit_lines: parseInt(document.getElementById('open_credit_lines').value),
+                total_credit_lines: parseInt(document.getElementById('total_credit_lines').value),
+                total_credit_limit: parseFloat(document.getElementById('total_credit_limit').value),
+                total_credit_utilized: parseFloat(document.getElementById('total_credit_utilized').value),
+                delinq_2y: parseInt(document.getElementById('delinq_2y').value),
+                public_record_bankrupt: parseInt(document.getElementById('public_record_bankrupt').value)
+            };
+
+            // Custom handle missing inputs (fill standard values or null for backend processing)
+            const sinceDelinq = document.getElementById('months_since_last_delinq').value;
+            payload.months_since_last_delinq = sinceDelinq === '' ? null : parseFloat(sinceDelinq);
+            
+            const sinceInq = document.getElementById('months_since_last_credit_inquiry').value;
+            payload.months_since_last_credit_inquiry = sinceInq === '' ? null : parseFloat(sinceInq);
+
+            if (payload.application_type === 'joint') {
+                const jointIncome = document.getElementById('annual_income_joint').value;
+                payload.annual_income_joint = jointIncome === '' ? null : parseFloat(jointIncome);
+                
+                const jointDti = document.getElementById('debt_to_income_joint').value;
+                payload.debt_to_income_joint = jointDti === '' ? null : parseFloat(jointDti);
+            } else {
+                payload.annual_income_joint = null;
+                payload.debt_to_income_joint = null;
+            }
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errBody = await response.json();
+                    throw new Error(errBody.error || "Prediction request failed");
+                }
+                
+                const result = await response.json();
+                displayResults(result);
+                
+            } catch (err) {
+                alert("Prediction Error: " + err.message);
+            } finally {
+                resultsLoader.classList.remove('active');
+            }
+        }
+
+        function displayResults(data) {
+            placeholderContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 1. Set Predicted Interest Rate
+            predictedRate.textContent = `${data.predicted_interest_rate.toFixed(2)}%`;
+            
+            // 2. Set Risk Probability & Fill Gauge
+            const defaultProb = data.predicted_default_probability;
+            riskValue.textContent = `${(defaultProb * 100).toFixed(1)}%`;
+            
+            // Stroke dash offset calculation: stroke-dasharray is 502
+            const strokeDashOffset = 502 - (502 * defaultProb);
+            riskGaugeFill.style.strokeDashoffset = strokeDashOffset;
+            
+            // 3. Set Risk Status Badge
+            const status = data.assigned_risk_status;
+            riskBadge.textContent = status;
+            
+            // Categorize into Low, Med, High for styling based on raw probability
+            riskBadge.className = 'risk-badge'; // reset
+            if (defaultProb < 0.15) {
+                riskBadge.classList.add('low');
+                riskBadge.textContent = "Low Risk";
+            } else if (defaultProb < 0.40) {
+                riskBadge.classList.add('medium');
+                riskBadge.textContent = "Moderate Risk";
+            } else {
+                riskBadge.classList.add('high');
+                riskBadge.textContent = "High Risk";
+            }
+        }
+    </script>
+</body>
+</html>

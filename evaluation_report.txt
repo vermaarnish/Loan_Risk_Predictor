@@ -1,0 +1,9 @@
+=== REGRESSION MODEL EVALUATION ===
+                      Model     RMSE      MAE  R2 Score
+             Ridge Baseline 3.656627 2.836176  0.436209
+Gradient Boosting Regressor 3.498094 2.693631  0.484035
+
+=== CLASSIFICATION MODEL EVALUATION ===
+                       Model  Accuracy  Precision   Recall  F1-Score  ROC-AUC   PR-AUC
+Logistic Regression Baseline    0.6790   0.025078 0.444444  0.047478 0.563716 0.025792
+Gradient Boosting Classifier    0.9275   0.042017 0.138889  0.064516 0.542798 0.025161
